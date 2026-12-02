@@ -9,6 +9,7 @@ apps/
   k-podcast/
     privacy.html
     support.html
+    mdm.html
   _template/
     privacy.html
     support.html
@@ -25,6 +26,7 @@ GitHub Pages is enabled, and both K Podcast URLs were verified over HTTPS:
 
 - `https://netanelz525.github.io/public-app-pages/apps/k-podcast/privacy.html`
 - `https://netanelz525.github.io/public-app-pages/apps/k-podcast/support.html`
+- `https://netanelz525.github.io/public-app-pages/apps/k-podcast/mdm.html`
 
 The pages can now be entered in App Store Connect. Recheck them after future edits. A custom domain is optional.
 
@@ -34,6 +36,6 @@ The pages can now be entered in App Store Connect. Recheck them after future edi
 - Verify every privacy statement against the app build being submitted.
 - Check the rendered pages in Hebrew and English, including all links.
 - Ensure the repository contains no tokens, private URLs, personal information that was not intentionally made public, or unlicensed app content.
-- Publish and confirm both policy and support URLs load over HTTPS before entering them in App Store Connect.
+- Publish and confirm the policy, support, and MDM guide URLs load over HTTPS before entering them in App Store Connect.
 
 K Podcast's pages include the selected public support contact. Recheck all privacy statements against the submitted build before using the URLs for a new app version.
