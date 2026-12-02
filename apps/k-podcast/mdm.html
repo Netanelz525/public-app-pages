@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="index,follow">
+  <title>הגדרת K Podcast דרך MDM</title>
+  <style>
+    :root { color-scheme: light; font: 17px/1.75 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #18212f; background: #f5f7fb; }
+    body { margin: 0; padding: 2rem 1rem; }
+    main { max-width: 880px; margin: auto; padding: 2rem; border-radius: 18px; background: white; box-shadow: 0 10px 35px #15243a12; }
+    h1 { margin-top: 0; font-size: 1.9rem; }
+    h2 { margin-top: 1.7rem; font-size: 1.3rem; }
+    a { color: #0756b8; }
+    code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    pre { direction: ltr; text-align: left; overflow-x: auto; padding: 1rem; background: #f1f4f8; border-radius: 12px; }
+    table { width: 100%; border-collapse: collapse; margin: 1rem 0; }
+    th, td { text-align: right; vertical-align: top; border-bottom: 1px solid #dce2eb; padding: .65rem; }
+    .note { padding: 1rem; background: #fff7db; border-radius: 12px; }
+    .en { direction: ltr; text-align: left; border-top: 1px solid #dce2eb; margin-top: 2rem; padding-top: 1.5rem; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>התקנת K Podcast ודחיפת פיד דרך MDM</h1>
+  <p>מדריך למנהלי IT. K Podcast מקבלת פידים ארגוניים דרך Managed App Configuration של iOS. האייפון מתחבר ישירות לשרת הפיד.</p>
+
+  <h2>לפני ההתקנה</h2>
+  <ol>
+    <li>ודאו שהארגון קיבל את K Podcast כאפליקציה פרטית דרך Apple Business Manager או Apple School Manager.</li>
+    <li>הקצו רישיון לאפליקציה למכשיר או למשתמש ב־Apple Business/School Manager.</li>
+    <li>התקינו את K Podcast דרך ה־MDM כאפליקציה מנוהלת והקצו לה Managed App Configuration.</li>
+    <li>בדקו שהמכשיר יכול להגיע לשרת הפיד. MDM אינו מספק חיבור ל־Wi‑Fi או ל־VPN של הארגון.</li>
+  </ol>
+
+  <h2>הגדרת Managed App Configuration</h2>
+  <p>הגדירו מפתח בשם <code>KPodcastManagedFeeds</code> שהערך שלו הוא מערך של פידים. דוגמת JSON:</p>
+  <pre>{
+  "KPodcastManagedFeeds": [
+    {
+      "url": "https://podcasts.example.org/classes/feed.xml",
+      "title": "פודקאסט ארגוני",
+      "preventExport": true,
+      "allowOfflineDownloads": true,
+      "automaticDownloads": true
+    }
+  ]
+}</pre>
+  <p class="note"><strong>פרטיות:</strong> זוהי כתובת דוגמה בלבד. החליפו אותה בכתובת האמיתית בתוך ממשק ה־MDM, ואל תפרסמו כתובת פיד פרטית, אסימון גישה או סיסמה. כתובת פיד פרטית עשויה בעצמה לאפשר גישה לתוכן.</p>
+
+  <table>
+    <thead><tr><th>מפתח</th><th>חובה</th><th>תפקיד</th></tr></thead>
+    <tbody>
+      <tr><td><code>url</code></td><td>כן</td><td>כתובת RSS/Atom מדויקת שהמכשיר יכול להגיע אליה.</td></tr>
+      <tr><td><code>title</code></td><td>לא</td><td>שם זמני; לאחר טעינה יוצג שם הפיד מהשרת.</td></tr>
+      <tr><td><code>username</code>, <code>password</code></td><td>לא</td><td>פרטי Basic Authentication, אם נדרשים. האפליקציה שומרת אותם ב־Keychain במכשיר; מנהלי MDM עשויים לראות אותם בתצורה.</td></tr>
+      <tr><td><code>preventExport</code></td><td>לא</td><td>ברירת מחדל <code>true</code> לפיד מנוהל; מונע ניגון חיצוני כמו AirPlay, אך אינו מונע צילום או הקלטה חיצוניים.</td></tr>
+      <tr><td><code>allowOfflineDownloads</code></td><td>לא</td><td>ברירת מחדל <code>true</code>. כשהוא <code>false</code>, פרקים אינם נשמרים להאזנה אופליין והורדות קיימות של הפיד מוסרות בעת טעינת הספרייה.</td></tr>
+      <tr><td><code>automaticDownloads</code></td><td>לא</td><td>ברירת מחדל <code>false</code> לפיד מנוהל. <code>true</code> מפעיל ניסיון הורדה אוטומטי של הפרקים האחרונים בעת רענון, בכפוף לרשת ולשטח האחסון.</td></tr>
+    </tbody>
+  </table>
+  <p>אם הממשק מציג שדות מובנים, הגדירו את <code>KPodcastManagedFeeds</code> כמערך של מילונים/אובייקטים — לא כמחרוזת שמכילה JSON.</p>
+
+  <h2>בדיקה במכשיר</h2>
+  <ol>
+    <li>התקינו או עדכנו את האפליקציה והמתינו עד שה־MDM ידווח שההגדרה נמסרה.</li>
+    <li>פתחו מחדש את K Podcast. אם שיניתם הגדרה כשהאפליקציה פתוחה, סגרו אותה ופתחו שוב.</li>
+    <li>ודאו שהפיד מופיע עם סימון ארגוני, רעננו ובדקו שרשימת הפרקים נטענת.</li>
+    <li>אם הפעלתם הורדות אוטומטיות, המתינו לסיום וודאו שמצב ההורדה מופיע. אם ההגדרה כבויה, המשתמש יכול להוריד פרקים ידנית כאשר הורדה אופליין מותרת.</li>
+    <li>בדקו האזנה אופליין רק אחרי שהורדה הסתיימה.</li>
+  </ol>
+
+  <h2>גבולות והמלצות</h2>
+  <ul>
+    <li>הפיד והמדיה מגיעים ישירות מהשרת שבחר הארגון. MDM אינו מארח תוכן ואינו עוקף הגבלות רשת.</li>
+    <li>השתמשו ב־HTTPS. HTTP אינו מוצפן ומותר באפליקציה רק עבור כתובות ברשת מקומית.</li>
+    <li>הסרת פיד מהתצורה אינה מוחקת אוטומטית את הפיד וההורדות שכבר נשמרו במכשיר. הסירו אותם מתוך האפליקציה לפי מדיניות הארגון.</li>
+    <li>כדי לצמצם העברה בין אפליקציות, התקינו כאפליקציה מנוהלת והגדירו במערכת ה־MDM הגבלות ארגוניות מתאימות, למשל מניעת העברה מאפליקציות מנוהלות ללא־מנוהלות וחסימת צילום מסך במכשירים נתמכים. אלה אינן מבטיחות מניעה של צילום במצלמה חיצונית או שיתוף כתובת/סיסמה.</li>
+    <li>המדיה נשמרת במכשיר לצורך האזנה ללא רשת. מגבלת האחסון הכוללת באפליקציה היא 1GB.</li>
+  </ul>
+
+  <h2>פתרון תקלות</h2>
+  <ul>
+    <li><strong>הפיד לא מופיע:</strong> בדקו איות של <code>KPodcastManagedFeeds</code>, שהערך הוא מערך אובייקטים, ושהפרופיל נמסר למכשיר.</li>
+    <li><strong>הפיד מופיע אך לא נטען:</strong> בדקו גישה לרשת/‏VPN, זמינות שרת ותעודת HTTPS.</li>
+    <li><strong>אין הורדות אוטומטיות:</strong> בדקו <code>automaticDownloads: true</code>, מקום פנוי וגישה לקובצי המדיה.</li>
+    <li><strong>שינוי לא מופיע:</strong> בדקו את מצב הפרופיל ב־MDM וסגרו ופתחו את האפליקציה מחדש.</li>
+  </ul>
+  <p><a href="support.html">עמוד התמיכה</a> · <a href="privacy.html">מדיניות הפרטיות</a></p>
+
+  <section class="en" lang="en">
+    <h1>Deploy K Podcast feeds with MDM</h1>
+    <p>This guide is for IT administrators. K Podcast accepts organization feeds through iOS Managed App Configuration and connects directly from the iPhone to the feed server.</p>
+    <h2>Setup</h2>
+    <ol>
+      <li>Make K Podcast available privately to your organization through Apple Business Manager or Apple School Manager.</li>
+      <li>Assign an app license to the target device or user.</li>
+      <li>Install K Podcast as a managed app and assign its Managed App Configuration profile.</li>
+      <li>Confirm that the device can reach the feed server. MDM does not provide Wi-Fi or VPN access.</li>
+    </ol>
+    <p>Set <code>KPodcastManagedFeeds</code> to an array of feed dictionaries. Use the JSON example above as a schema. Replace the example URL only inside your MDM console; never publish a private feed URL, access token, or password.</p>
+    <p><code>url</code> is required. <code>title</code>, <code>username</code>, and <code>password</code> are optional. For managed feeds, <code>preventExport</code> defaults to true (blocks external playback such as AirPlay), <code>allowOfflineDownloads</code> defaults to true, and <code>automaticDownloads</code> defaults to false. These settings do not prevent external recording or sharing server credentials.</p>
+    <h2>Verify on a device</h2>
+    <ol>
+      <li>Wait until MDM reports the app and configuration installed, then launch or relaunch K Podcast.</li>
+      <li>Confirm the feed appears as organization-managed, refresh it, and verify episodes load.</li>
+      <li>For automatic downloads, set <code>automaticDownloads</code> to true and wait for the download status. Test offline playback only after a download completes.</li>
+    </ol>
+    <h2>Limitations</h2>
+    <ul>
+      <li>Audio and feed data come directly from the organization's server. MDM does not host content or bypass network restrictions.</li>
+      <li>Use HTTPS. HTTP is unencrypted and accepted only for local network addresses.</li>
+      <li>Removing a feed from the MDM payload does not automatically delete its existing feed record or downloads; remove them in the app according to organizational policy.</li>
+      <li>Use managed-app data transfer and screenshot restrictions in your MDM where appropriate. They reduce exposure but cannot prevent recording with an external camera or sharing feed credentials.</li>
+      <li>Offline media uses up to 1 GB of app storage.</li>
+    </ul>
+    <p><a href="support.html">Support</a> · <a href="privacy.html">Privacy Policy</a></p>
+  </section>
+</main>
+</body>
+</html>
